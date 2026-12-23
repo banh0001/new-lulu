@@ -1,0 +1,38 @@
+# EKF สำหรับ lulu_robot (เวอร์ชันทดสอบ) — ต้นฉบับอยู่ที่ ~/lulugang/src/lulugang_ekf/config/ekf.yaml
+ekf_filter_node:
+    ros__parameters:
+        # 50 Hz: เร็วกว่าข้อมูลเข้า (~41 Hz) จึงไม่หน่วง และไม่ทำนายเติมเฟรมเปล่า
+        # (100 Hz + predict_to_current_time ทำให้ /odom,/tf พุ่งเป็น 100+ Hz ซึ่งไปแย่ง WiFi)
+        frequency: 50.0
+        predict_to_current_time: false
+        sensor_timeout: 0.1
+        two_d_mode: true
+        publish_tf: true
+
+        map_frame: map
+        odom_frame: odom
+        base_link_frame: base_footprint
+        world_frame: odom
+
+        # ล้อ: ใช้เฉพาะความเร็ว vx, vy, vyaw (ไม่ใช้ x,y ซ้ำ เพราะ x,y ของ firmware ก็มาจากความเร็วเดียวกัน)
+        odom0: odom/unfiltered
+        odom0_config: [false, false, false,
+                       false, false, false,
+                       true,  true,  false,
+                       false, false, true,
+                       false, false, false]
+        odom0_queue_size: 5
+
+        # IMU: ใช้ความเร็วหมุน vyaw (firmware ให้ covariance 1e-5 < ล้อ 1e-4 -> เชื่อ IMU ตอนหมุน)
+        imu0: imu/data
+        imu0_config: [false, false, false,
+                      false, false, false,
+                      false, false, false,
+                      false, false, true,
+                      false, false, false]
+        imu0_queue_size: 10
+        imu0_remove_gravitational_acceleration: true
+
+        # ลองปรับได้ (เส้นทแยง 15 ค่า): x y z roll pitch yaw vx vy vz vroll vpitch vyaw ax ay az
+        # two_d_mode -> ค่าที่มีผล: x y yaw vx vy vyaw
+        process_noise_covariance: [0.05, 0.05, 0.06, 0.03, 0.03, 0.06, 0.025, 0.025, 0.04, 0.01, 0.01, 0.02, 0.01, 0.01, 0.015]

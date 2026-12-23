@@ -1,0 +1,32 @@
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <!-- xacro:macro ทำให้เรียกใช้ซ้ำได้ ชื่อ macro คือ "imu" -->
+  <xacro:macro name="imu">
+
+    <!-- imu_link คือ link ที่ติดกับ IMU จริงบนหุ่นยนต์ -->
+    <link name="imu_link"/>
+
+    <!-- joint แบบ fixed = ไม่หมุน ติดแน่นกับ base_link -->
+    <joint name="imu_to_base_link" type="fixed">
+      <parent link="base_link"/>
+      <child link="imu_link"/>
+      <!-- ถ้า IMU อยู่ตรงกลาง base ใส่ xyz="0 0 0" ได้เลย -->
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Gazebo plugin สำหรับ simulate IMU -->
+    <gazebo>
+      <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    </gazebo>
+
+    <!-- ตั้งค่า IMU sensor ให้ publish topic /imu/data -->
+    <gazebo reference="imu_link">
+      <sensor name="imu_sensor" type="imu">
+        <topic>imu/data</topic>         <!-- topic ที่ EKF จะ subscribe -->
+        <update_rate>50</update_rate>   <!-- 50 Hz -->
+        <always_on>true</always_on>
+        <visualize>true</visualize>
+      </sensor>
+    </gazebo>
+
+  </xacro:macro>
+</robot>

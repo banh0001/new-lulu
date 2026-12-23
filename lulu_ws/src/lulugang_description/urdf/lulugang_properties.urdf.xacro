@@ -1,0 +1,119 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <!--
+    !! แก้ค่าตัวเลขทุกตัวให้ตรงกับหุ่นยนต์ของคุณ !!
+    วิธีหาค่า: SolidWorks → Evaluate → Mass Properties
+    หน่วยต้องเป็น เมตร (m) และ กิโลกรัม (kg) เสมอ
+  -->
+
+  <!-- ===== Base Chassis ===== -->
+  <!-- mass = น้ำหนักตัวถัง (kg) -->
+  <xacro:property name="lulugang_base_mass"  value="2.35293004574588" />
+  <!-- com = Center of Mass ระยะจากจุด origin ของ base_link (m) -->
+  <xacro:property name="lulugang_base_com_x" value="-6.62477354415603E-05" />
+  <xacro:property name="lulugang_base_com_y" value="0.000542702815000871" />
+  <xacro:property name="lulugang_base_com_z" value="0.00300610890726044" />
+  <!-- ixx iyy izz = Moments of Inertia (kg·m²) — อ่านจาก SolidWorks Mass Properties -->
+  <!-- ixy ixz iyz = Products of Inertia — มักเป็นเลขน้อยมาก ใส่ 0.0 ได้ถ้าไม่มี -->
+  <xacro:property name="lulugang_base_ixx"   value="0.00478716876464524" />
+  <xacro:property name="lulugang_base_ixy"   value="3.10256909347736E-06" />
+  <xacro:property name="lulugang_base_ixz"   value="9.9030955683098E-08" />
+  <xacro:property name="lulugang_base_iyy"   value="0.0101383195147254" />
+  <xacro:property name="lulugang_base_iyz"   value="-1.25268686301137E-06" />
+  <xacro:property name="lulugang_base_izz"   value="0.0143791108353158" />
+
+  <!-- ===== Lidar (prefix ต้องต่างจาก base!) ===== -->
+  <xacro:property name="lulugang_lidar_mass"  value="1.33076913637071" />
+  <xacro:property name="lulugang_lidar_com_x" value="0.00676653011666708" />
+  <xacro:property name="lulugang_lidar_com_y" value="-9.19261110885576E-05" />
+  <xacro:property name="lulugang_lidar_com_z" value="-0.00738187226715997" />
+  <xacro:property name="lulugang_lidar_ixx"   value="0.000614917940454089" />
+  <xacro:property name="lulugang_lidar_ixy"   value="-8.01984318975798E-07" />
+  <xacro:property name="lulugang_lidar_ixz"   value="0.00015824302591117" />
+  <xacro:property name="lulugang_lidar_iyy"   value="0.000960697335617222" />
+  <xacro:property name="lulugang_lidar_iyz"   value="-3.09162986587625E-06" />
+  <xacro:property name="lulugang_lidar_izz"   value="0.00109815200027136" />
+
+  <!-- ===== Mecanum Wheels ===== -->
+  <!-- radius = รัศมีล้อ (m) — วัดจากจุดศูนย์กลางถึงขอบล้อ ตัวอย่าง: ล้อเส้นผ่าศูนย์กลาง 12cm → radius = 0.060 -->
+  <xacro:property name="lulugang_wheel_radius" value="0.050" />
+  <!-- width = ความกว้างล้อ (m) — วัดจากด้านซ้ายถึงด้านขวาของล้อ ตัวอย่าง: กว้าง 5cm → width = 0.050 -->
+  <xacro:property name="lulugang_wheel_width"  value="0.050" />
+  <xacro:property name="lulugang_wheel_mass"   value="0.286092082958107" />
+  <xacro:property name="lulugang_wheel_ixx"    value="8.57145719625741E-05" />
+  <xacro:property name="lulugang_wheel_ixy"    value="1.3283520474554E-14" />
+  <xacro:property name="lulugang_wheel_ixz"    value="3.13974818781997E-15" />
+  <xacro:property name="lulugang_wheel_iyy"    value="0.00010104258669664" />
+  <xacro:property name="lulugang_wheel_iyz"    value="-3.04432695027723E-14" />
+  <xacro:property name="lulugang_wheel_izz"    value="8.57145719564071E-05" />
+
+  <!-- ===== Wheel Joint Positions (จาก SolidWorks) ===== -->
+  <!--
+    วิธีหา: เปิด SolidWorks Assembly → คลิกที่ joint แต่ละล้อ
+    ดูค่า x, y, z จาก Feature Manager หรือ Mate References
+    ** z ต้องเป็นค่าลบ! เพราะล้ออยู่ใต้ตัวถัง **
+
+    ตัวอย่างหุ่นยนต์กว้าง 30cm ยาว 25cm:
+      x = ระยะห่างจากกึ่งกลางตัวถังไปหน้า/หลัง → ±0.120 m
+      y = ระยะห่างจากกึ่งกลางตัวถังไปซ้าย/ขวา → ±0.150 m
+      z = ล้ออยู่ต่ำกว่า base_link 3.0cm → -0.030 m
+  -->
+  <!-- FL = Front Left (หน้าซ้าย: x บวก, y บวก) -->
+  <xacro:property name="lulugang_fl_x" value="0.119995449576471" />   <!-- ตัวอย่าง:  0.120 -->
+  <xacro:property name="lulugang_fl_y" value="0.157477091940711" />   <!-- ตัวอย่าง:  0.150 -->
+  <xacro:property name="lulugang_fl_z" value="0.0310000000000004" />   <!-- ตัวอย่าง: -0.030  *** ต้องลบ! *** -->
+
+  <!-- FR = Front Right (หน้าขวา: x บวก, y ลบ) -->
+  <xacro:property name="lulugang_fr_x" value="0.119995449576474" />   <!-- ตัวอย่าง:  0.120 -->
+  <xacro:property name="lulugang_fr_y" value="-0.157476754213135" />   <!-- ตัวอย่าง: -0.150 -->
+  <xacro:property name="lulugang_fr_z" value="0.0310000000000005" />   <!-- ตัวอย่าง: -0.030 -->
+
+  <!-- BL = Back Left (หลังซ้าย: x ลบ, y บวก) -->
+  <xacro:property name="lulugang_bl_x" value="-0.120004550423529" />   <!-- ตัวอย่าง: -0.120 -->
+  <xacro:property name="lulugang_bl_y" value="0.157477091940711" />   <!-- ตัวอย่าง:  0.150 -->
+  <xacro:property name="lulugang_bl_z" value="0.0310000000000005" />   <!-- ตัวอย่าง: -0.030 -->
+
+  <!-- BR = Back Right (หลังขวา: x ลบ, y ลบ) -->
+  <xacro:property name="lulugang_br_x" value="-0.120004550423526" />   <!-- ตัวอย่าง: -0.120 -->
+  <xacro:property name="lulugang_br_y" value="-0.157476754213135" />   <!-- ตัวอย่าง: -0.150 -->
+  <xacro:property name="lulugang_br_z" value="0.0310000000000006" />   <!-- ตัวอย่าง: -0.030 -->
+
+  <!-- ===== Ground Clearance ===== -->
+  <!--
+    คำนวณจาก: wheel_radius - |wheel_z|
+    ตัวอย่าง: ล้อรัศมี 0.060 m และ joint z = -0.030 m
+             → clearance = 0.060 - 0.030 = 0.030 m (หุ่นยนต์ลอยเหนือพื้น 3 cm)
+    ** ใส่ค่าที่คำนวณได้แทน 0.0 **
+  -->
+  <xacro:property name="lulugang_ground_clearance" value="0.020" />
+
+  <!-- ===== Controller Parameters (คำนวณอัตโนมัติจาก joint positions) ===== -->
+  <!-- ไม่ต้องแก้ — คำนวณจากค่า fl/fr/bl ด้านบนอัตโนมัติ -->
+  <xacro:property name="lulugang_wheel_separation_lr"
+    value="${lulugang_fl_y - lulugang_fr_y}" />
+  <xacro:property name="lulugang_wheel_base"
+    value="${lulugang_fl_x - lulugang_bl_x}" />
+
+  <!-- ===== Sensor Poses ===== -->
+  <!-- ตำแหน่ง LiDAR บน base_link (m) และมุมหมุน (rad) -->
+  <xacro:property name="laser_pose">
+    <origin xyz="0.0831418801100788 0.000221462570375454 0.119650000000001" rpy="0 0 0"/>
+  </xacro:property>
+
+  <!-- ===== Mesh File Paths ===== -->
+  <!-- ไม่ต้องแก้ — ชื่อไฟล์ตรงกับที่ export จาก SolidWorks -->
+  <xacro:property name="lulugang_base_mesh"
+    value="package://lulugang_description/meshes/lulugang_base.STL" />
+  <xacro:property name="lulugang_wheel_fl_mesh"
+    value="package://lulugang_description/meshes/lulugang_fl_link.STL" />
+  <xacro:property name="lulugang_wheel_fr_mesh"
+    value="package://lulugang_description/meshes/lulugang_fr_link.STL" />
+  <xacro:property name="lulugang_wheel_bl_mesh"
+    value="package://lulugang_description/meshes/lulugang_bl_link.STL" />
+  <xacro:property name="lulugang_wheel_br_mesh"
+    value="package://lulugang_description/meshes/lulugang_br_link.STL" />
+  <xacro:property name="lulugang_lidar_mesh"
+    value="package://lulugang_description/meshes/lulugang_lidar_link.STL" />
+
+</robot>

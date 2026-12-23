@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>lulu_robot</name>
+  <version>1.0.0</version>
+  <description>LULU mecanum robot: all-on-robot bringup (micro-ROS, LiDAR, EKF, SLAM) for continuous testing</description>
+  <maintainer email="dev@example.com">banhros</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>lulugang_description</exec_depend>
+  <exec_depend>micro_ros_agent</exec_depend>
+  <exec_depend>sllidar_ros2</exec_depend>
+  <exec_depend>robot_localization</exec_depend>
+  <exec_depend>slam_toolbox</exec_depend>
+  <exec_depend>nav2_map_server</exec_depend>
+  <exec_depend>nav2_bringup</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>
